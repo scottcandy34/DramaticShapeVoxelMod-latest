@@ -123,8 +123,8 @@ local SHADER = [[
   uniform vec4 grassWind;     // enabled, time, wind pixels, speed
   uniform vec4 grassPlayer;   // world x, world z, radius, push pixels
   uniform vec2 grassPrevious; // previous player world xz for swept contact
-  attribute float VertexShade;
-  attribute vec4 VertexGrass;
+  VOXEL_ATTR_LOC(3) attribute float VertexShade;
+  VOXEL_ATTR_LOC(4) attribute vec4 VertexGrass;
   vec4 position(mat4 transform_projection, vec4 vertex_position) {
     vShade = VertexShade;
     vFirefly = 0.0;
@@ -571,6 +571,24 @@ local function derivativesOK()
   return ok and caps and caps.shaderderivatives == true
 end
 
+-- Prefix for every shader that declares its own vertex attributes
+-- (VertexShade, VertexGrass, RayDir, AtmosData). Under the Metal backend the
+-- shader is translated with an attribute slot per declaration, and an
+-- attribute with no explicit location is handed slot 0, 1, ... -- which the
+-- built-ins already hold (VertexPosition = 0, VertexTexCoord = 1,
+-- VertexColor = 2), so the translated shader refuses to compile. Pinning the
+-- custom ones to 3 and up clears that. Everywhere else the macro expands to
+-- nothing, because `layout(location)` is not accepted by GLSL / GLSL ES 1.x.
+function Voxel3D.attrLocDefine()
+  local metal = false
+  if love and love.graphics and love.graphics.getRendererInfo then
+    local ok, name = pcall(love.graphics.getRendererInfo)
+    metal = ok and type(name) == "string" and name:lower():find("metal", 1, true) ~= nil
+  end
+  return metal and "#define VOXEL_ATTR_LOC(n) layout(location = n)\n"
+                or "#define VOXEL_ATTR_LOC(n)\n"
+end
+
 -- The scene shader. `grid` asks for the wireframe variant and `cull` for
 -- the diorama's viewport; nil comes back when that combination will not
 -- build -- callers then fall back to a plainer one rather than losing the
@@ -582,7 +600,8 @@ function Voxel3D.shader(grid, cull)
     if grid and not derivativesOK() then
       shaders[key] = false
     else
-      local src = (grid and "#define VOXEL_GRID 1\n" or "")
+      local src = Voxel3D.attrLocDefine()
+                  .. (grid and "#define VOXEL_GRID 1\n" or "")
                   .. (cull and "#define VOXEL_CULL 1\n" or "") .. SHADER
       local ok, sh = pcall(love.graphics.newShader, src)
       shaders[key] = ok and sh or false
