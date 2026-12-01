@@ -422,7 +422,7 @@ uniform mat4 vp;
 uniform mat4 model;
 uniform mat4 sunVP;
 uniform vec3 curve;          // xy = the focus in world XZ, z = k; 0 = off
-attribute float VertexShade;
+VOXEL_ATTR_LOC(3) attribute float VertexShade;
 
 vec4 position(mat4 transform_projection, vec4 vertex_position) {
   vShade = VertexShade;
@@ -1174,7 +1174,8 @@ Water._trainSource = trainSource       -- named for the suite
 local function source(grid, bare)
   local src = SHADER_SRC:gsub("//@CRATERS", (craterSource():gsub("%%", "%%%%")))
   src = src:gsub("//@TRAINS", (trainSource():gsub("%%", "%%%%")))
-  local head = ("#define RAY_STEPS %d\n#define RAY_REFINE %d\n"
+  local head = V.require("Voxel3D").attrLocDefine()
+    .. ("#define RAY_STEPS %d\n#define RAY_REFINE %d\n"
                 .. "#define WAVE_STEPS %d\n#define WAVE_STRIDE %.1f\n")
     :format(Water.RAY_STEPS, Water.RAY_REFINE, Water.WAVE_STEPS,
             Water.WAVE_STRIDE)
