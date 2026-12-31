@@ -856,6 +856,16 @@ function FirstPerson.install()
       if FirstPerson.driving() then
         local onControl = nil
         pcall(function() onControl = TouchControls:hitTest(x, y) end)
+        -- hitTest knows the hotbar's "..." toggle but not the strip of
+        -- SAVE/LOAD/SPEED/COLOR/TILT/ZOOM cells it opens, so a tap on one
+        -- of those read as open screen and was swallowed as a look drag.
+        -- In 1ST/3RD that left TILT unable to step the ladder back out,
+        -- and the rung is saved, so a restart came straight back into it.
+        if not onControl and TouchControls.hotbarCellAt then
+          pcall(function()
+            if TouchControls:hotbarCellAt(x, y) then onControl = "hotkey" end
+          end)
+        end
         if not onControl and not lookTouch then
           -- HORDE MODE: a tap on open screen is a SHOT, fired on the press
           -- rather than on a release that turned out not to be a drag --
