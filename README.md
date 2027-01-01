@@ -3,7 +3,7 @@
 Redistribution of non-derivative code is expressly prohibited after v1.6.0 without permission.
 
 A mod for the [Pokémon Gen 1 Recompilation
-Project](https://github.com/bryanthaboi/pokemon-gen1-recomp-project).
+Project](https://github.com/bryanthaboi/gen1recomp).
 
 The overworld as a voxelized 3D diorama. Also supports experimental
 first-person and third-person. Optional PCVR is a separate companion mod.
